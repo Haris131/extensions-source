@@ -1,0 +1,45 @@
+name: Build NHentai
+
+on:
+  push:
+    paths:
+      - 'src/all/nhentai/**'
+      - '.github/workflows/build-nhentai.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build extension
+        run: ./gradlew :src:all:nhentai:assembleRelease
+
+      - name: Verify preserved source IDs
+        run: |
+          for id in 7309872737163460316 3122156392225024195 4726175775739752699 2203215402871965477; do
+            grep -Rqs "$id" src/all/nhentai/build/generated || { echo "Source ID $id is missing"; exit 1; }
+          done
+
+      - name: Lint extension
+        run: ./gradlew :src:all:nhentai:lintRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhentai
+          path: src/all/nhentai/build/outputs/apk/release/*.apk
+          if-no-files-found: error
