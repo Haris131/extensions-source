@@ -52,7 +52,7 @@ class GalleryDto(
 ) {
     fun toSManga(thumbServer: String) = SManga.create().apply {
         url = id.toString()
-        title = title.preferred()
+        title = this@GalleryDto.title.preferred()
         thumbnail_url = "$thumbServer/${thumbnail.path}"
         status = SManga.COMPLETED
         update_strategy = UpdateStrategy.ONLY_FETCH_ONCE
