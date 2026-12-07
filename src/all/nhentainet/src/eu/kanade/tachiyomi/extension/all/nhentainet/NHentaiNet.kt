@@ -121,8 +121,7 @@ abstract class NHentaiNet : KeiSource() {
         return result.toMangasPage(page, thumbServer())
     }
 
-    private suspend fun fetchGallery(id: String): GalleryDto =
-        client.get("$baseUrl/api/v2/galleries/$id", Fetch.XHR).parseAs<GalleryDto>()
+    private suspend fun fetchGallery(id: String): GalleryDto = client.get("$baseUrl/api/v2/galleries/$id", Fetch.XHR).parseAs<GalleryDto>()
 
     private suspend fun cdn(): CdnDto = cdnConfig ?: client.get("$baseUrl/api/v2/cdn", Fetch.XHR)
         .parseAs<CdnDto>()
