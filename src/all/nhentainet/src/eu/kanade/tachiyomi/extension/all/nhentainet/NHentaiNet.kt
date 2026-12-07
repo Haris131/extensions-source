@@ -23,20 +23,17 @@ import kotlin.time.Duration.Companion.minutes
 abstract class NHentaiNet : KeiSource() {
 
     // The anonymous API allows 10 requests per minute per IP.
-    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder =
-        rateLimit(permits = 9, period = 1.minutes) { it.host == baseUrl.toHttpUrl().host }
+    override fun OkHttpClient.Builder.configureClient(): OkHttpClient.Builder = rateLimit(permits = 9, period = 1.minutes) { it.host == baseUrl.toHttpUrl().host }
 
     private var cdnConfig: CdnDto? = null
 
     // ========================= Popular =========================
 
-    override suspend fun getPopularManga(page: Int): MangasPage =
-        fetchMangaList(page, query = "", sort = SortFilter.POPULAR)
+    override suspend fun getPopularManga(page: Int): MangasPage = fetchMangaList(page, query = "", sort = SortFilter.POPULAR)
 
     // ========================= Latest =========================
 
-    override suspend fun getLatestUpdates(page: Int): MangasPage =
-        fetchMangaList(page, query = "", sort = SortFilter.DATE)
+    override suspend fun getLatestUpdates(page: Int): MangasPage = fetchMangaList(page, query = "", sort = SortFilter.DATE)
 
     // ========================= Search =========================
 

@@ -2,10 +2,11 @@ package eu.kanade.tachiyomi.extension.all.nhentainet
 
 import eu.kanade.tachiyomi.source.model.Filter
 
-class SortFilter : Filter.Select<String>(
-    "Sort",
-    arrayOf("Popular", "Popular today", "Popular week", "Popular month", "Latest"),
-) {
+class SortFilter :
+    Filter.Select<String>(
+        "Sort",
+        arrayOf("Popular", "Popular today", "Popular week", "Popular month", "Latest"),
+    ) {
     val query get() = SORTS[state]
 
     companion object {
@@ -40,7 +41,6 @@ class LanguageFilter : Filter.Select<String>("Language", arrayOf("All") + LANGUA
             "khmer",
             "romanian",
             "textless",
-            "textless narrative",
             "translated",
             "turkish",
             "ukrainian",
@@ -48,10 +48,11 @@ class LanguageFilter : Filter.Select<String>("Language", arrayOf("All") + LANGUA
     }
 }
 
-class CategoryFilter : Filter.Select<String>(
-    "Category",
-    arrayOf("All", "Doujinshi", "Manga", "Misc"),
-) {
+class CategoryFilter :
+    Filter.Select<String>(
+        "Category",
+        arrayOf("All", "Doujinshi", "Manga", "Misc"),
+    ) {
     val query: String? get() = CATEGORIES.getOrNull(state - 1)?.let { "category:$it" }
 
     private companion object {
