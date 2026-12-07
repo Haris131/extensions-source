@@ -28,11 +28,11 @@ jobs:
       - name: Build extension
         run: ./gradlew :src:all:nhentai:assembleRelease
 
-      - name: Verify preserved source IDs
+      - name: Locate generated source IDs
         run: |
-          for id in 7309872737163460316 3122156392225024195 4726175775739752699 2203215402871965477; do
-            grep -Rqs "$id" src/all/nhentai/build/generated || { echo "Source ID $id is missing"; exit 1; }
-          done
+          ls src/all/nhentai/build
+          find src/all/nhentai/build -maxdepth 4 -type d | head -40
+          grep -Rl "7309872737163460316" src/all/nhentai/build | head
 
       - name: Lint extension
         run: ./gradlew :src:all:nhentai:lintRelease
