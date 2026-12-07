@@ -1,10 +1,15 @@
 package eu.kanade.tachiyomi.extension.all.nhentaixxx
 
 import eu.kanade.tachiyomi.multisrc.galleryadults.GalleryAdults
+import eu.kanade.tachiyomi.multisrc.galleryadults.RandomEntryFilter
 import eu.kanade.tachiyomi.multisrc.galleryadults.SortOrderFilter
 import eu.kanade.tachiyomi.multisrc.galleryadults.imgAttr
 import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
 import keiyoushi.annotation.Source
+import keiyoushi.network.Fetch
+import keiyoushi.network.get
+import keiyoushi.utils.firstInstanceOrNull
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 
@@ -69,4 +74,19 @@ abstract class NHentaiXXX : GalleryAdults() {
     override fun Element.parseJson() = selectFirst("script:containsData(parseJSON)")?.data()
         ?.substringAfter("$.parseJSON('{\"fl\":")
         ?.substringBefore(",\"th\":")?.trim()
+
+    // The site's /random/ replies 200 with a Location header instead of redirecting, so the
+    // shared parser gets an empty page. Read the header (or the followed redirect) here.
+    override suspend fun getSearchMangaList(page: Int, query: String, filters: FilterList): MangasPage {
+        if (filters.firstInstanceOrNull<RandomEntryFilter>()?.state != true) {
+            return super.getSearchMangaList(page, query, filters)
+        }
+
+        val response = client.get(randomEntryUrl, Fetch.DOCUMENT)
+        val target = response.header("Location") ?: response.request.url.encodedPath
+        response.close()
+
+        val id = target.trim('/').substringAfterLast('/').toIntOrNull() ?: return MangasPage(emptyList(), false)
+        return MangasPage(listOf(getMangaById(id.toString())), false)
+    }
 }

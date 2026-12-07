@@ -1,0 +1,42 @@
+name: Build nHentai fixes
+
+on:
+  push:
+    paths:
+      - 'src/all/nhentaito/**'
+      - 'src/all/nhentaixxx/**'
+      - '.github/workflows/build-nhentai-fixes.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build extensions
+        run: ./gradlew :src:all:nhentaito:assembleRelease :src:all:nhentaixxx:assembleRelease
+
+      - name: Lint extensions
+        run: ./gradlew :src:all:nhentaito:lintRelease :src:all:nhentaixxx:lintRelease
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: nhentai-fixes
+          path: |
+            src/all/nhentaito/build/outputs/apk/release/*.apk
+            src/all/nhentaixxx/build/outputs/apk/release/*.apk
+          if-no-files-found: error
